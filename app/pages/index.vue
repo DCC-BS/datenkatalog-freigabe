@@ -221,7 +221,6 @@ watch(
         selectedPerson,
         mode,
         selectedAssets,
-        excludedFromPortalAssets,
         selectedDataOwners,
         senderGivenName,
     ],
@@ -233,7 +232,6 @@ watch(
             senderGivenName.value,
             mode.value,
             selectedAssets.value,
-            excludedFromPortalAssets.value,
             runtimeConfig.public.weisungSchutzmassnahmenUrl,
             selectedDataOwners.value,
         );
