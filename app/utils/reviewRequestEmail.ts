@@ -113,3 +113,19 @@ export function buildMailtoLink(
 ): string {
     return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+export function plainTextEmailToHtml(body: string): string {
+    const escaped = body
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+
+    const withLinks = escaped.replace(/https?:\/\/[^\s<]+/g, (url) => {
+        const trailing = url.match(/[.,;:!?)]+$/)?.[0] ?? "";
+        const href = url.slice(0, url.length - trailing.length);
+        return `<a href="${href}">${href}</a>${trailing}`;
+    });
+
+    return withLinks.replaceAll("\n", "<br>\n");
+}

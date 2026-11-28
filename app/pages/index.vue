@@ -215,6 +215,15 @@ const selectedDataOwners = computed<DataOwner[]>(() => {
 
 const subject = ref("");
 const body = ref("");
+const testRecipient = ref("");
+
+watch(
+    () => authData.value?.user.email ?? "",
+    (email) => {
+        if (!testRecipient.value) testRecipient.value = email.trim();
+    },
+    { immediate: true },
+);
 
 watch(
     [
@@ -327,6 +336,16 @@ watch(
                     v-model:subject="subject"
                     v-model:body="body"
                     :recipient="selectedPerson.email"
+                    :disabled="selectedAssets.length === 0 || ownersLoading"
+                />
+
+                <USeparator />
+
+                <EmailPreview
+                    v-model:recipient="testRecipient"
+                    v-model:subject="subject"
+                    v-model:body="body"
+                    mode="graph"
                     :disabled="selectedAssets.length === 0 || ownersLoading"
                 />
 

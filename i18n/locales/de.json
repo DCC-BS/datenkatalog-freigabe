@@ -44,6 +44,12 @@
         "copySubject": "Betreff kopieren",
         "copyBody": "Text kopieren",
         "openMail": "Im Mailprogramm öffnen",
+        "testLabel": "E-Mail-Test (Versand über die Website)",
+        "sendTest": "Mail an mich selbst verschicken (Test)",
+        "sendTestHint": "Die Mail wird mit deinem Konto als Absender an den oben angegebenen Empfänger verschickt.",
+        "sent": "Mail an {recipient} verschickt",
+        "sendFailed": "Mail konnte nicht verschickt werden.",
+        "sendTokenUnavailable": "Bitte abmelden und erneut anmelden, damit der Mailversand freigegeben wird.",
         "copied": "In die Zwischenablage kopiert",
         "mailtoHint": "Manche Mailprogramme kürzen sehr lange Links. Bei vielen Datensätzen besser den Text kopieren.",
         "editHint": "Betreff und Text können bearbeitet werden. Eine Änderung der Auswahl erzeugt den Text neu."
