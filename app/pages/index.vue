@@ -291,7 +291,7 @@ function resetGraphBody() {
             </ClientOnly>
             <p
                 v-if="personsRefining"
-                class="mt-2 flex items-start gap-2 text-sm text-muted"
+                class="mt-2 flex items-start gap-2 text-sm font-medium text-primary"
             >
                 <UIcon
                     name="i-lucide-loader-circle"
@@ -338,13 +338,13 @@ function resetGraphBody() {
 
                 <p
                     v-if="ownersLoading"
-                    class="flex items-center gap-2 text-sm text-muted"
+                    class="flex items-start gap-2 text-sm font-medium text-primary"
                 >
                     <UIcon
                         name="i-lucide-loader-circle"
-                        class="animate-spin"
+                        class="mt-0.5 shrink-0 animate-spin"
                     />
-                    {{ t("steward.loadingOwners") }}
+                    <span>{{ t("steward.loadingOwners") }}</span>
                 </p>
 
                 <EmailPreview
