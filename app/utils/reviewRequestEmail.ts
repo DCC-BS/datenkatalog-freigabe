@@ -33,6 +33,29 @@ Liebe Grüsse
 
 *{weisungLine}`;
 
+export const REVIEW_REQUEST_HTML_BODY = `<p>{greeting}</p>
+<p>Wir haben alle Metadaten im kantonalen Datenkatalog fertig erfasst! Hier siehst du das Resultat:</p>
+<ul>
+{assetList}
+</ul>
+<p>Könntest du bitte die folgenden Punkte für die oben genannten Datenprodukte überprüfen?</p>
+<ul>
+<li>Beschreibungen: Sind sie präzise und verständlich?</li>
+<li>Personendaten: Sind die Angaben korrekt?</li>
+<li>Schutzbedarfsstufe: Sind die Angaben korrekt? Mehr Informationen (siehe Kapitel 3): {schutzbedarfLink}</li>
+<li>Vertraulichkeit: Sind die Angaben korrekt? Mehr Informationen (siehe Kapitel 3.1): {vertraulichkeitLink}</li>
+</ul>
+<p>Anpassungen kannst du entweder direkt über das Stift-Symbol im Datenkatalog vornehmen oder mir deine Änderungswünsche per E-Mail oder in einem Teams-Call mitteilen.</p>
+<p>Wenn alles für dich korrekt ist, bitte ich dich freundlich, das Freigabe-Dokument bis zum <strong>{deadline}</strong> via <a href="https://esignatur.egov.bs.ch/">e-Signatur</a> zu unterzeichnen. Sobald du die Metadaten für den Datenkatalog freigibst, {dataOwnerLine}</p>
+<p>Falls einzelne Metadaten nicht im kantonalen Datenportal veröffentlicht werden sollen, lass es mich bitte wissen. Der Data Owner muss hierfür ohnehin auch die endgültige Genehmigung erteilen.</p>
+<p>Bei Fragen bin ich gerne für dich da.</p>
+<p>Vielen Dank nochmals für deine Zeit und Unterstützung!</p>
+<p>Liebe Grüsse<br>
+{senderGivenName}</p>`;
+
+const MISSING_WEISUNG_URL =
+    "PLEASE SET NUXT_PUBLIC_WEISUNG_SCHUTZMASSNAHMEN_URL IN .ENV";
+
 const REVIEW_DEADLINE_DAYS = 14;
 
 export interface EmailAsset {
@@ -63,7 +86,7 @@ export function buildReviewRequestEmail(
     const trimmedWeisungUrl = weisungUrl.trim();
     const weisungLine = trimmedWeisungUrl
         ? `Mehr Informationen zu Schutzbedarfsstufe (Kapitel 3) und Vertraulichkeit (Kapitel 3.1) gibt es hier: ${trimmedWeisungUrl}`
-        : "PLEASE SET NUXT_PUBLIC_WEISUNG_SCHUTZMASSNAHMEN_URL IN .ENV";
+        : MISSING_WEISUNG_URL;
 
     return {
         subject: REVIEW_REQUEST_SUBJECT,
@@ -77,6 +100,52 @@ export function buildReviewRequestEmail(
             .replace("{dataOwnerLine}", buildDataOwnerLine(dataOwners))
             .replace("{weisungLine}", weisungLine),
     };
+}
+
+export function buildReviewRequestEmailHtml(
+    givenName: string,
+    gender: string,
+    senderGivenName: string,
+    assetType: CatalogAssetType,
+    assets: EmailAsset[],
+    weisungUrl: string,
+    dataOwners: DataOwner[],
+): string {
+    const assetList = assets
+        .map(
+            (asset) =>
+                `<li>${buildHtmlLink(catalogUrl(assetType, asset.id), asset.label)}</li>`,
+        )
+        .join("\n");
+
+    const trimmedWeisungUrl = weisungUrl.trim();
+    const weisungLink = (label: string) =>
+        trimmedWeisungUrl
+            ? buildHtmlLink(trimmedWeisungUrl, label)
+            : MISSING_WEISUNG_URL;
+
+    return REVIEW_REQUEST_HTML_BODY.replace(
+        "{greeting}",
+        escapeHtml(buildGreeting(givenName, gender)),
+    )
+        .replace("{senderGivenName}", escapeHtml(senderGivenName))
+        .replace("{assetList}", assetList)
+        .replace("{schutzbedarfLink}", weisungLink("Schutzbedarfsstufe"))
+        .replace("{vertraulichkeitLink}", weisungLink("Vertraulichkeit"))
+        .replace("{deadline}", buildDeadline())
+        .replace("{dataOwnerLine}", escapeHtml(buildDataOwnerLine(dataOwners)));
+}
+
+function buildHtmlLink(url: string, label: string): string {
+    return `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
+}
+
+function escapeHtml(text: string): string {
+    return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
 }
 
 function buildGreeting(givenName: string, gender: string): string {
@@ -112,20 +181,4 @@ export function buildMailtoLink(
     body: string,
 ): string {
     return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-export function plainTextEmailToHtml(body: string): string {
-    const escaped = body
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-
-    const withLinks = escaped.replace(/https?:\/\/[^\s<]+/g, (url) => {
-        const trailing = url.match(/[.,;:!?)]+$/)?.[0] ?? "";
-        const href = url.slice(0, url.length - trailing.length);
-        return `<a href="${href}">${href}</a>${trailing}`;
-    });
-
-    return withLinks.replaceAll("\n", "<br>\n");
 }

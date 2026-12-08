@@ -11,9 +11,16 @@ const recipient = defineModel<string>("recipient", { required: true });
 const subject = defineModel<string>("subject", { required: true });
 const body = defineModel<string>("body", { required: true });
 
+const emit = defineEmits<{ reset: [] }>();
+
 const { t } = useI18n();
 const toast = useToast();
 const sending = ref(false);
+const bodyView = ref<"preview" | "html">("preview");
+const bodyViewItems = computed(() => [
+    { label: t("email.preview"), value: "preview" },
+    { label: t("email.htmlSource"), value: "html" },
+]);
 
 async function copyToClipboard(text: string) {
     await navigator.clipboard.writeText(text);
@@ -79,7 +86,11 @@ async function sendMail() {
         <UFormField :label="t('email.subject')">
             <UInput v-model="subject" class="w-full" :disabled="props.disabled" />
         </UFormField>
-        <UFormField :label="t('email.body')" :help="t('email.editHint')">
+        <UFormField
+            v-if="props.mode === 'mailto'"
+            :label="t('email.body')"
+            :help="t('email.editHint')"
+        >
             <UTextarea
                 v-model="body"
                 autoresize
@@ -88,8 +99,43 @@ async function sendMail() {
                 :disabled="props.disabled"
             />
         </UFormField>
+        <UFormField v-else :label="t('email.body')" :help="t('email.editHint')">
+            <template #hint>
+                <UButton
+                    icon="i-lucide-rotate-ccw"
+                    variant="ghost"
+                    size="xs"
+                    :label="t('email.reset')"
+                    :disabled="props.disabled"
+                    @click="emit('reset')"
+                />
+            </template>
+            <div class="flex flex-col gap-2">
+                <UTabs
+                    v-model="bodyView"
+                    :items="bodyViewItems"
+                    :content="false"
+                    size="sm"
+                    class="w-fit"
+                />
+                <div
+                    v-if="bodyView === 'preview'"
+                    class="rounded-md border border-default p-4 text-sm [&_a]:text-primary [&_a]:underline [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6"
+                    v-html="body"
+                />
+                <UTextarea
+                    v-else
+                    v-model="body"
+                    autoresize
+                    :rows="12"
+                    class="w-full font-mono"
+                    :disabled="props.disabled"
+                />
+            </div>
+        </UFormField>
         <div class="flex flex-wrap items-center gap-2">
             <UButton
+                v-if="props.mode === 'mailto'"
                 icon="i-lucide-copy"
                 variant="outline"
                 :label="t('email.copySubject')"
@@ -97,6 +143,7 @@ async function sendMail() {
                 @click="copyToClipboard(subject)"
             />
             <UButton
+                v-if="props.mode === 'mailto'"
                 icon="i-lucide-copy"
                 variant="outline"
                 :label="t('email.copyBody')"

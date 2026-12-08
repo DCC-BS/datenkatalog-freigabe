@@ -1,6 +1,5 @@
 import { consola } from "consola";
 import { z } from "zod";
-import { plainTextEmailToHtml } from "../../app/utils/reviewRequestEmail";
 
 const sendMailBodySchema = z.object({
     subject: z.string().trim().min(1),
@@ -40,7 +39,7 @@ export default defineEventHandler(async (event) => {
                     subject,
                     body: {
                         contentType: "HTML",
-                        content: plainTextEmailToHtml(body),
+                        content: body,
                     },
                     toRecipients: [{ emailAddress: { address: to } }],
                 },

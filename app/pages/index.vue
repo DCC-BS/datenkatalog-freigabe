@@ -215,6 +215,7 @@ const selectedDataOwners = computed<DataOwner[]>(() => {
 
 const subject = ref("");
 const body = ref("");
+const graphBody = ref("");
 const testRecipient = ref("");
 
 watch(
@@ -246,9 +247,23 @@ watch(
         );
         subject.value = email.subject;
         body.value = email.body;
+        resetGraphBody();
     },
     { immediate: true },
 );
+
+function resetGraphBody() {
+    if (!selectedPerson.value) return;
+    graphBody.value = buildReviewRequestEmailHtml(
+        selectedPerson.value.givenName,
+        selectedPerson.value.gender,
+        senderGivenName.value,
+        mode.value,
+        selectedAssets.value,
+        runtimeConfig.public.weisungSchutzmassnahmenUrl,
+        selectedDataOwners.value,
+    );
+}
 </script>
 
 <template>
@@ -344,8 +359,9 @@ watch(
                 <EmailPreview
                     v-model:recipient="testRecipient"
                     v-model:subject="subject"
-                    v-model:body="body"
+                    v-model:body="graphBody"
                     mode="graph"
+                    @reset="resetGraphBody"
                     :disabled="selectedAssets.length === 0 || ownersLoading"
                 />
 
