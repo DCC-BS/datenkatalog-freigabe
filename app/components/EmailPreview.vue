@@ -65,6 +65,17 @@ async function sendMail() {
         sending.value = false;
     }
 }
+
+function onPreviewClick(event: MouseEvent) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest("a");
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (!href) return;
+    event.preventDefault();
+    window.open(href, "_blank", "noopener,noreferrer");
+}
 </script>
 
 <template>
@@ -122,6 +133,7 @@ async function sendMail() {
                     v-if="bodyView === 'preview'"
                     class="rounded-md border border-default p-4 text-sm [&_a]:text-primary [&_a]:underline [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6"
                     v-html="body"
+                    @click="onPreviewClick"
                 />
                 <UTextarea
                     v-else
